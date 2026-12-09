@@ -21,8 +21,20 @@ BUDGET = {
 BUDGET["Cash at Hand"] = BASE - sum(BUDGET.values())  # the rest = 2,080
 
 
+def db_url():
+    """Clean the link so stray quotes, 'psql', or a missing 'postgresql:' don't break it."""
+    u = os.environ["DATABASE_URL"].strip()
+    i = u.find("postgres")
+    if i > 0:
+        u = u[i:]
+    u = u.strip().strip("'\"")
+    if u.startswith("//"):
+        u = "postgresql:" + u
+    return u
+
+
 def run(sql, args=(), fetch=True):
-    conn = psycopg2.connect(os.environ["DATABASE_URL"], cursor_factory=psycopg2.extras.RealDictCursor)
+    conn = psycopg2.connect(db_url(), cursor_factory=psycopg2.extras.RealDictCursor)
     try:
         with conn, conn.cursor() as cur:
             cur.execute(sql, args)
