@@ -38,14 +38,14 @@ def init_db():
     global _ready
     if _ready:
         return
-        run("""
-        CREATE TABLE IF NOT EXISTS expenses(
-          id SERIAL PRIMARY KEY, month CHAR(7) NOT NULL, category TEXT NOT NULL,
-          amount NUMERIC(12,2) NOT NULL, note TEXT DEFAULT '', spent_on DATE NOT NULL);
-        CREATE TABLE IF NOT EXISTS income(
-          id SERIAL PRIMARY KEY, month CHAR(7) NOT NULL,
-          amount NUMERIC(12,2) NOT NULL, note TEXT DEFAULT '', received_on DATE NOT NULL);
-        """, fetch=False)
+    run("""
+    CREATE TABLE IF NOT EXISTS expenses(
+      id SERIAL PRIMARY KEY, month CHAR(7) NOT NULL, category TEXT NOT NULL,
+      amount NUMERIC(12,2) NOT NULL, note TEXT DEFAULT '', spent_on DATE NOT NULL);
+    CREATE TABLE IF NOT EXISTS income(
+      id SERIAL PRIMARY KEY, month CHAR(7) NOT NULL,
+      amount NUMERIC(12,2) NOT NULL, note TEXT DEFAULT '', received_on DATE NOT NULL);
+    """, fetch=False)
     _ready = True
 
 

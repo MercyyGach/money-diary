@@ -133,7 +133,9 @@ const charts={};
 function draw(id,cfg){charts[id]?.destroy();charts[id]=new Chart($(id),cfg)}
 function count(el,to){const t0=performance.now();(function f(t){const k=Math.min((t-t0)/900,1);el.textContent=kes(to*k);if(k<1)requestAnimationFrame(f)})(t0)}
 async function load(){
-  const d=await(await fetch('/api/summary?month='+$('month').value)).json();
+  const res=await fetch('/api/summary?month='+$('month').value);
+  if(!res.ok){$('mood').textContent='Could not load data (error '+res.status+'). Check the database link.';return}
+  const d=await res.json();
   const m=$('mood');m.className='card mood '+d.status;m.style.setProperty('--n',0);
   m.innerHTML=ic(d.status=='good'?'check':d.status=='bad'?'alert':'star','',`color:${d.status=='good'?'#e8588f':d.status=='bad'?'#ffd6e2':'#ff9a6b'}`)+d.message;
   count($('sB'),d.total_budget);count($('sS'),d.total_spent);count($('sL'),d.report.left);count($('sE'),d.extra);
@@ -157,7 +159,8 @@ async function load(){
 async function add(kind){
   const p=kind=='expense'?{category:$('eCat').value,amount:$('eAmt').value,note:$('eNote').value,date:$('eDate').value}:{amount:$('iAmt').value,note:$('iNote').value,date:$('iDate').value};
   const r=await fetch('/api/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
-  if(!r.ok)return alert((await r.json()).error);
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)return alert(j.error||'Server error ('+r.status+'). Check the database link in your settings.');
   $(kind=='expense'?'eAmt':'iAmt').value='';$(kind=='expense'?'eNote':'iNote').value='';
   $('month').value=p.date.slice(0,7);load();
 }
