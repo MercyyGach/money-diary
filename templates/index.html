@@ -79,8 +79,8 @@ canvas{max-height:300px}
 <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 11h18" stroke="#fff" stroke-width="2"/></symbol>
 <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M3 21V10h5v11zM9.500 21V3h5v18zM16 21v-7h5v7z"/></symbol>
-<symbol id="pie" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 9 10h-9z"/><path d="M13 1v9h9a9 9 0 0 0-9-9z"/></symbol>
-<symbol id="trend" viewBox="0 0 24 24"><path d="M2 18l6-7 5 4 8-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ico-pie" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 9 10h-9z"/><path d="M13 1v9h9a9 9 0 0 0-9-9z"/></symbol>
+<symbol id="ico-trend" viewBox="0 0 24 24"><path d="M2 18l6-7 5 4 8-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="alert" viewBox="0 0 24 24"><path d="M12 2 1 21h22z"/><path d="M12 9v6M12 17.800v.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -112,10 +112,10 @@ canvas{max-height:300px}
 </div>
 
 <div class="grid">
-  <div class="card" style="--c:var(--lav)"><h3><span class="badge"><svg class="i"><use href="#pie"/></svg></span>Where it went</h3><canvas id="pie"></canvas></div>
+  <div class="card" style="--c:var(--lav)"><h3><span class="badge"><svg class="i"><use href="#ico-pie"/></svg></span>Where it went</h3><canvas id="pie"></canvas></div>
   <div class="card" style="--c:var(--sky)"><h3><span class="badge"><svg class="i"><use href="#chart"/></svg></span>Budget vs spent</h3><canvas id="bars"></canvas></div>
 </div>
-<div class="card" style="--c:var(--peach)"><h3><span class="badge"><svg class="i"><use href="#trend"/></svg></span>Monthly trajectory</h3><canvas id="line"></canvas><p id="trend" style="font-weight:600"></p></div>
+<div class="card" style="--c:var(--peach)"><h3><span class="badge"><svg class="i"><use href="#ico-trend"/></svg></span>Monthly trajectory</h3><canvas id="line"></canvas><p id="trend" style="font-weight:600"></p></div>
 <div class="card" style="--c:var(--pink)"><h3><span class="badge"><svg class="i"><use href="#flower"/></svg></span>Budget breakdown</h3><table id="tbl"></table></div>
 <div class="card rep" style="--c:var(--sun)"><h3><span class="badge"><svg class="i"><use href="#star"/></svg></span>Monthly report</h3><div id="rep"></div></div>
 <div class="card" style="--c:var(--lav)"><h3><span class="badge"><svg class="i"><use href="#receipt"/></svg></span>Transactions</h3><table id="tx"></table></div>
@@ -143,7 +143,7 @@ async function load(){
   draw('pie',{type:'pie',data:{labels,datasets:[{data:d.cats.map(c=>hasSpend?c.spent:c.budget),backgroundColor:colors,borderColor:'#fff',borderWidth:3}]},
     options:{plugins:{title:{display:!hasSpend,text:'No spending yet - showing your budget plan'},tooltip:{callbacks:{label:c=>{const p=d.cats[c.dataIndex];return `${c.label}: ${kes(c.raw)} (${hasSpend?p.spent_pct:p.pct}%)`}}}},animation:{animateRotate:true,duration:1400}}});
   draw('bars',{type:'bar',data:{labels,datasets:[{label:'Budget',data:d.cats.map(c=>c.budget),backgroundColor:'#ffc4aa',borderRadius:8},{label:'Spent',data:d.cats.map(c=>c.spent),backgroundColor:'#7b1e3a',borderRadius:8}]},
-    options:{animation:{duration:1400,easing:'easeOutBounce'},scales:{x:{ticks:{maxRotation:60}}}}});
+    options:{animation:{duration:1400,easing:'easeOutBounce'},scales:{x:{ticks:{maxRotation:90,minRotation:45,autoSkip:false}}}}});
   draw('line',{type:'line',data:{labels:d.traj.map(t=>t.month),datasets:[{label:'Spent',data:d.traj.map(t=>t.spent),borderColor:'#7b1e3a',backgroundColor:'rgba(232,88,143,.22)',fill:true,tension:.4,pointRadius:6,pointBackgroundColor:'#7b1e3a'},{label:'Budget',data:d.traj.map(t=>t.budget),borderColor:'#ffa585',borderDash:[6,6],tension:.4}]},options:{animation:{duration:1600}}});
   $('trend').textContent=d.trend||'Add a second month of spending to see your trajectory.';
   $('tbl').innerHTML='<tr><th>Category</th><th>Budget</th><th>%</th><th>Spent</th><th style="width:25%">Progress</th></tr>'+d.cats.map((c,i)=>{const w=Math.min(c.budget?c.spent/c.budget*100:0,100);
